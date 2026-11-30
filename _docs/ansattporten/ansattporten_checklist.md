@@ -16,6 +16,7 @@ Kortfattet sjekkliste for integrasjon mot Ansattporten. For detaljer, se [Hva er
 
 - [ ] Akseptere Digdir sine [bruksvilkår](https://samarbeid.digdir.no) for fellesløsninger
 - [ ] [Registrere integrasjon](ansattporten_om#hvordan-administrerer-jeg-ansattporten-) med `integration_type` satt til **`ansattporten`** (ikkje `idporten`)
+- [ ] Registrere `redirect_uris`, `post_logout_redirect_uris` — `localhost` er berre tillate i test (bruk `127.0.0.1`/`[::1]`)
 - [ ] Velge [bruksscenario](ansattporten_om#hvilke-bruksscenarioer-støttes): vanlig innlogging, på vegne av virksomhet, eller datadeling
 
 ## Autentisering og token
@@ -23,7 +24,13 @@ Kortfattet sjekkliste for integrasjon mot Ansattporten. For detaljer, se [Hva er
 - [ ] 🔒 **Krav:** Bruke [PKCE]({{site.baseurl}}/docs/idporten/oidc/oidc_func_pkce.html) med `code_challenge_method=S256` — beskyttar mot autorisasjonskode-avlytting
 - [ ] Inkludere påkrevde parametere: `client_id`, `redirect_uri`, `scope` (min. `openid`), `response_type=code`
 - [ ] 🔒 **Krav:** Bruke `state` og `nonce` for CSRF- og replay-beskyttelse
+- [ ] 🔒 **Krav:** Velge riktig sikkerheitsnivå/eID med `acr_values` (sjå [protokoll](ansattporten_protocol)) basert på risikovurdering
+- [ ] 🔒 **Anbefalt:** Vurdere [PAR]({{site.baseurl}}/docs/idporten/oidc/oidc_protocol_par.html) for tenester med høge sikkerheitskrav
+- [ ] 🔒 **Krav:** Implementere [klientautentisering]({{site.baseurl}}/docs/idporten/oidc/oidc_protocol_token.html) (`client_secret_basic`, `client_secret_post`, eller `private_key_jwt`)
+- [ ] 🔒 **Krav:** Sende `code_verifier` i token-forespørselen — fullfører PKCE-flyten
+- [ ] 🔒 **Krav:** [Validere ID-token]({{site.baseurl}}/docs/idporten/oidc/oidc_protocol_id_token.html): signatur, `aud`, `exp`, `iat`, `nonce`, og at `acr` matcher forespurt nivå
 - [ ] 🔒 **Krav:** Validere at `iss` i ID-token stemmer med **Ansattporten** (ikkje ID-porten) — feil issuer kan bety at tokenet ikkje er til deg
+- [ ] Respektere token-levetider og bruke refresh_token for fornyelse
 - [ ] 🔒 **Anbefalt:** Bruke [well-known endepunkt](ansattporten_wellknown) for dynamisk konfigurasjon og JWK-henting — sikrar kontinuerleg drift ved sertifikatbytte
 
 ## Representasjon og organisasjonsvelger (valgfritt)
@@ -53,21 +60,38 @@ Ansattporten støttar to [autoritative kjelder](ansattporten_om#autoritative-kil
 ## Sesjonshandtering
 
 - [ ] Forstå at det **ikkje er SSO** mellom tenester i Ansattporten — [isolert sesjon](ansattporten_om#ingen-sso-funksjonalitet-mellom-tjenester) er tvangssatt
-- [ ] Implementere utlogging via /endsession-endepunktet
-- [ ] Sette lokal sesjon til maks 30 minutter inaktivitet (maks 120 min total)
+- [ ] 🔒 **Krav:** Implementere utlogging via /endsession-endepunktet
+- [ ] 🔒 **Krav:** Sette lokal sesjon til maks 30 minutter inaktivitet (maks 120 min total)
+- [ ] 🔒 **Krav:** Sende brukar til Ansattporten med ny autentiseringsforespørsel ved lokal timeout
+- [ ] 🔒 **Anbefalt:** Bruk `prompt=login` for [tvungen re-autentisering]({{site.baseurl}}/docs/idporten/oidc/oidc_guide_idporten.html#tvungen-re-autentisering) ved sikkerheitskritiske operasjonar
 
 ## Tryggleik og nøkkelhandtering
 
 - [ ] 🔒 **Krav:** Etabler sikker nøkkelhandtering — beskytt private nøklar (client_secret, asymmetriske nøklar, virksomheitssertifikat). Definer prosedyrar for oppbevaring, backup, tilgangsstyring, fornyelse og kompromitteringshandtering
-- [ ] 🔒 **Krav:** Gjennomfør risikovurdering av eigen løysing
+- [ ] 🔒 **Krav:** Gjennomfør risikovurdering — bruk til å velje sikkerheitsnivå og autentiseringsmetode
 - [ ] 🔒 **Krav:** Åpne utgåande brannmur for [Ansattporten sine IP-adresser]({{site.baseurl}}/docs/general/IP.html) (om aktuelt)
-- [ ] 🔒 **Anbefalt:** Bruk HSM for nøkkeloppbevaring og automatisert nøkkelrotasjon
+- [ ] 🔒 **Anbefalt:** Bruk HSM for nøkkeloppbevaring
+- [ ] 🔒 **Anbefalt:** Bruk [virksomhetssertifikat]({{site.baseurl}}/docs/idporten/idporten/idporten_overordnet.html#bruk-av-virksomhetssertifikat) for klientautentisering og automatisert nøkkelrotasjon
 
-## Logging og testing
+## Logging
 
 - [ ] 🔒 **Krav:** Logg autentiseringsforsøk: tidspunkt, handling, resultat, IP-adresse, `sid`, valgt organisasjon
-- [ ] 🔒 **Krav:** Vurder personvern i logging
+- [ ] 🔒 **Krav:** Vurder personvern i logging (fødselsnummer vs. behov)
+- [ ] 🔒 **Anbefalt:** Følg [anbefalingar for sertifikatbehandling, logging og sporing](https://www.digdir.no/datadeling/sertifikatbehandling-logging-og-sporing/2438)
+
+## Testing
+
 - [ ] Test i riktig miljø — well-known: [test](https://test.ansattporten.no/.well-known/openid-configuration) / [prod](https://ansattporten.no/.well-known/openid-configuration)
+
+## Spesielle bruksområder
+
+- [ ] **Mobilapper**: Følg [integrasjonsguide for app]({{site.baseurl}}/docs/idporten/oidc/oidc_auth_app.html)
+- [ ] **SPA/JavaScript**: Følg [integrasjonsguide for SPA]({{site.baseurl}}/docs/idporten/oidc/oidc_auth_spa.html)
+- [ ] **API-sikring/datadeling**: Følg [Ansattporten datadeling](ansattporten_datadeling)
+
+## Tilleggsfunksjonalitet (valgfritt)
+
+- [ ] Hente brukerinfo frå [userinfo-endepunktet]({{site.baseurl}}/docs/idporten/oidc/oidc_protocol_userinfo.html)
 
 ## Kostnader
 
@@ -84,4 +108,12 @@ Kontakt servicedesk@digdir.no — oppgi client_id, miljø og beskrivelse.
 - [Representasjon i Ansattporten](ansattporten_representasjon)
 - [RAR-typar](ansattporten_rar)
 - [Well-known endepunkt](ansattporten_wellknown)
+- [PKCE]({{site.baseurl}}/docs/idporten/oidc/oidc_func_pkce.html)
+- [PAR]({{site.baseurl}}/docs/idporten/oidc/oidc_protocol_par.html)
+- [ID-token dokumentasjon]({{site.baseurl}}/docs/idporten/oidc/oidc_protocol_id_token.html)
+- [Token-endepunkt]({{site.baseurl}}/docs/idporten/oidc/oidc_protocol_token.html)
+- [Autorisasjonsendepunkt]({{site.baseurl}}/docs/idporten/oidc/oidc_protocol_authorize.html)
+- [Protokoll i Ansattporten](ansattporten_protocol)
+- [OpenID Connect Core 1.0 spesifikasjon](https://openid.net/specs/openid-connect-core-1_0.html)
+- [Veileder for virksomhetsautentisering](https://www.digdir.no/datadeling/sertifikatbehandling-logging-og-sporing/2438)
 - [Samarbeidsportalen](https://samarbeid.digdir.no/ansattporten/ansattporten-er-no-i-produksjon-som-ei-fullverdig-fellesloysing/2969)
