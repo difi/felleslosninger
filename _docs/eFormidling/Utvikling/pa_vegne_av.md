@@ -101,7 +101,7 @@ curl -X POST "https://platform.altinn.no/authentication/api/v1/systemuser/reques
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer DITT_ACCESS_TOKEN" \
   -d '{
-  "externalReference": "",
+  "externalReference": "<på-vegne-av-orgnummer-inn-her>",
   "systemId": "<hovedorgnummer-inn-her>_integrasjonspunkt",
   "partyOrgNo": "<på-vegne-av-orgnummer-inn-her>",
   "rights": [],
