@@ -38,8 +38,8 @@ Følgende overordnede punkter er besluttet:
 
 Det er flere måter å realisere dette på.  Vi har evaluert flere alternativer, og foreslår varianten **"begrenset"**. For klienter med verdien `begrenset` må kunden i tillegg konfigurere begrenset SSO slik:
 
-4. angi **hvilke andre klienter den tar imot SSO fra**.
-5. angi **evalueringstype** (`strict` eller `lax`) som avgjør hvordan en sesjon som har vært innom flere klienter vurderes
+4. angi **hvilke andre klienter den tar imot SSO fra**, og eventuelt om den tar imot SSO fra alle klienter i en organisasjon (organisasjonsnummer).
+5. angi **evalueringstype** som avgjør hvordan en sesjon som har vært innom flere klienter vurderes. `lax` er standard, og `strict` kan velges ved behov for strengere kontroll.
 
 Følgende alternativ har vært vurdert:
 
@@ -51,7 +51,7 @@ Følgende alternativ har vært vurdert:
 Alternativene er nøyere beskrevet i vedlegg lenket ovenfor.  Dagens løsning er dokumentert i [vedlegg A - Dagens løsning](oidc_sso_grupper_vedlegg_A_dagens).
 
 
-Dette dokumentet ber særlig om innspill på om "begrenset" er riktig valg.   Deretter synspunkter på selve "begrenset"-løsningen som **hva som skal skje når en sesjon har vært innom flere klienter, på tvers av klienter med ulik konfigurasjon**, og på om evalueringstypene strict og lax er riktig måte å gjøre det konfigurerbart på (vedl. B, kapittel 6). Vi ønsker også tilbakemelding på om det er tilstrekkelig å kunne følge hele organisasjoner via organisasjonsnummer istedet for enkelt-klienter (vedl B. kapittel 5.2).
+Dette dokumentet ber særlig om innspill på om "begrenset" er riktig valg.   Deretter synspunkter på selve "begrenset"-løsningen som **hva som skal skje når en sesjon har vært innom flere klienter, på tvers av klienter med ulik konfigurasjon**, og på om evalueringstypene lax (standard) og strict er riktig måte å gjøre det konfigurerbart på (vedl. B, kapittel 6). Vi ønsker også tilbakemelding på støtte for SSO på organisasjonsnivå, der en klient kan velge å følge hele organisasjoner via organisasjonsnummer i stedet for enkeltklienter (vedl B. kapittel 5.2).
 
 
 
@@ -90,6 +90,23 @@ graph TD
 | Begrenset | Balanse mellom sikkerhet og brukeropplevelse, kontrollert tillit | Krever konfigurasjon, noe mer kompleks å forstå |
 
 
+### SSO på organisasjonsnivå
+
+Støtte for organisasjoner er sterkt ønsket av kundene, og vil sannsynligvis bli tatt med. En klient med begrenset SSO kan da velge om den skal delta i SSO på organisasjonsnivå eller ikke:
+
+- **Med** organisasjonsnivå: klienten tar imot SSO fra alle klienter som tilhører godkjente organisasjonsnumre, også klienter som opprettes senere.
+- **Uten** organisasjonsnivå: klienten tar bare imot SSO fra klienter som er listet enkeltvis.
+
+Se [vedlegg B, kapittel 5.2](oidc_sso_grupper_vedlegg_B_begrenset) for detaljer.
+
+
+### Egne SSO-grupper i store organisasjoner
+
+Store organisasjoner med mange klienter kan selv definere egne, interne SSO-grupper ved hjelp av selvbetjenings-API-et vårt. Organisasjonen administrerer da selv hvilke klienter som tar imot SSO fra hvilke andre klienter, eller om klientene skal støtte SSO basert på organisasjonsnummer.
+
+Eksempel: en organisasjon kan la klientene for én tjenestereise ta imot SSO fra hverandre, mens klientene for en annen tjenestereise utgjør en egen gruppe. ID-porten trenger ikke et eget gruppe-objekt for dette. Gruppene er summen av SSO-relasjonene organisasjonen selv har konfigurert, og kan vedlikeholdes automatisk fra organisasjonens egne systemer via API-et.
+
+
 ## 9. Konsekvenser
 
 **Gevinster**
@@ -104,7 +121,7 @@ graph TD
 | Risiko | Kommentar |
 |---|---|
 | Konfigurasjon per klient kan bli uoversiktlig over tid | Risiko for asymmetrisk eller inkonsistent konfigurasjon og vanskelig auditering ved mange klienter. Reduseres med konsistensvalidering og oversikt i selvbetjening. |
-| Sesjoner på tvers av klienter gir uventede utfall | Strict kan gi avvisninger som virker overraskende, og lax gir transitiv tillit. Reduseres med dokumentasjon, validering og at strict er standard (kapittel 6). |
+| Sesjoner på tvers av klienter gir uventede utfall | Strict kan gi avvisninger som virker overraskende, og lax gir transitiv tillit. Reduseres med dokumentasjon, validering og at strict kan velges av klienter som trenger strengere kontroll (vedlegg B, kapittel 6). |
 | Migrering av eksisterende klienter | Eksisterende klienter må mappes til riktig modus basert på dagens konfigurasjon. |
 | Endret standard for nye klienter påvirker brukeropplevelse | Isolert som standard kan oppleves som et skritt tilbake for tjenesteeiere som forventer global SSO. |
 
@@ -130,10 +147,10 @@ Vi antar at vi vil følge en slik detaljert migreringsplan.  Det er p.t. ikke be
 | **Isolert SSO** | Klienten har egen SSO-sesjon og deler ikke SSO i noen retning. |
 | **Global SSO** | Klienten deltar i vanlig, delt SSO med enhver annen klient. |
 | **Begrenset SSO** | Klienten tar bare imot SSO fra klienter den eksplisitt har godkjent. |
-| **SSO-relasjon** | En godkjent klient (og senere eventuelt organisasjon) på en klient med begrenset SSO. Relasjonen er rettet. |
-| **Evalueringstype** | Innstilling på en klient med begrenset SSO som avgjør hvordan en sesjon med flere klienter vurderes: strict eller lax. |
-| **Strict** | Alle klienter i sesjonen må være SSO-relasjoner på klienten. |
-| **Lax** | Bare klienten som startet sesjonen må være SSO-relasjon på klienten. Mellomledd vurderes ikke. |
+| **SSO-relasjon** | En godkjent klient eller organisasjon på en klient med begrenset SSO. Relasjonen er rettet. |
+| **Evalueringstype** | Innstilling på en klient med begrenset SSO som avgjør hvordan en sesjon med flere klienter vurderes: lax (standard) eller strict. |
+| **Lax** | Standard. Bare klienten som startet sesjonen må være SSO-relasjon på klienten. Mellomledd vurderes ikke. |
+| **Strict** | Valgfritt. Alle klienter i sesjonen må være SSO-relasjoner på klienten. |
 | **SSO-gruppe** | Et eget, sentralt administrert objekt som samler klienter. Vurdert, men ikke valgt nå (kapittel 7). |
 | **SSO handover** | Mulig fremtidig utvidelse der kontekst kan sendes med ved SSO (kapittel 8). |
     

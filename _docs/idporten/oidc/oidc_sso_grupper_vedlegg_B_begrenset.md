@@ -25,9 +25,9 @@ For en klient med begrenset SSO er samtykket eksplisitt: eieren konfigurerer SSO
 
 Toveis SSO krever to separate konfigurasjoner, som lett kommer ut av synk. En skisse av selvbetjening som gjør dette enklere finnes i vedlegg A.
 
-### 5.2 Vurderer: Å kunne følge organisasjonsnummer
+### 5.2 Å kunne følge organisasjonsnummer
 
-Vi vurderer å la klienteier i tillegg legge til **organisasjonsnumre** som SSO-relasjon, i stedet for å liste hver enkelt klient-id. Alle klienter som tilhører en godkjent organisasjon regnes da som SSO-relasjoner på klienten.
+Støtte for organisasjoner er sterkt ønsket, og vil sannsynligvis bli tatt med. En klient kan selv velge om den skal delta i SSO på organisasjonsnivå eller ikke. Vi foreslår å la klienteier i tillegg legge til **organisasjonsnumre** som SSO-relasjon, i stedet for å liste hver enkelt klient-id. Alle klienter som tilhører en godkjent organisasjon regnes da som SSO-relasjoner på klienten.
 
 Eksempel: virksomhet A konfigurerer klientene sine til å stole på alt fra virksomhet A og virksomhet B. Da slipper nye klienter hos A og B inn uten at listen må oppdateres.
 
@@ -35,7 +35,7 @@ Eksempel: virksomhet A konfigurerer klientene sine til å stole på alt fra virk
 - Relasjonen er fortsatt rettet (se 5.1) og eies av mottakeren: A godkjenner B, og det gir ikke SSO fra A til B.
 - Gir bredere tillit enn en enkeltklient, siden også fremtidige klienter hos den godkjente organisasjonen slipper inn. Det må veies mot behovet for kontroll, og påvirker hvordan strict og lax evalueres (kapittel 6).
 
-Dette er ikke bestemt, men er tenkt som en senere utvidelse.   **Vi ønsker tilbakemelding på om dette er noe dere har behov for**, og på:
+Dette er ikke endelig bestemt. **Vi ønsker tilbakemelding på**:
 
 - om det er tilstrekklig å bare kunne godkjenne hele organisasjoner, eller om det må være mulig å styre på enkeltklienter
 - om det bør være mulig å kombinere organisasjoner og enkeltklienter i samme liste,
@@ -88,11 +88,12 @@ I stedet for å velge én evalueringsregel for alle foreslår vi at klienter med
 
 | Type | Regel | Passer når |
 |---|---|---|
-| **Strict** (standard) | Alle klienter i sesjonen må være SSO-relasjoner på klienten. Tilsvarer tilnærming a. | Klienten skal ha full kontroll over hvem som kan ha vært innom sesjonen. |
-| **Lax** | Bare klienten som startet sesjonen må være SSO-relasjon. Mellomledd vurderes ikke. Tilsvarer tilnærming d. | Klienten stoler på den som startet sesjonen, og vil unngå uforutsigbare avvisninger i kjeder. |
+| **Lax** (standard) | Bare klienten som startet sesjonen må være SSO-relasjon. Mellomledd vurderes ikke. Tilsvarer tilnærming d. | Klienten stoler på den som startet sesjonen, og vil unngå uforutsigbare avvisninger i kjeder. |
+| **Strict** (valgfritt) | Alle klienter i sesjonen må være SSO-relasjoner på klienten. Tilsvarer tilnærming a. | Klienten skal ha full kontroll over hvem som kan ha vært innom sesjonen. |
 
-- **Strict er standard**, siden det er dagens pilotatferd og gir minst transitiv tillit.
-- Valget gjøres av eieren av den **mottakende** klienten. Det er dermed fortsatt eksplisitt samtykke (se 5.1): lax åpner bare for transitiv tillit hos den som selv har valgt det.
+- **Lax er standard**, siden det gir forutsigbare utfall som ikke avhenger av hvilke mellomledd brukeren har vært innom, og er enklest å forstå for tjenesteeiere.
+- **Strict er en opsjon** for klienter som trenger full kontroll, og tilsvarer dagens pilotatferd.
+- Valget gjøres av eieren av den **mottakende** klienten. Det er dermed fortsatt eksplisitt samtykke (se 5.1): klienten godtar bare sesjoner som startet hos en klient den selv har godkjent.
 - Lax må dokumenteres tydelig, med tydelig advarsel om at klienten godtar sesjoner som har vært innom klienter den ikke har godkjent.
 
 I tillegg foreslår vi at:
@@ -105,14 +106,11 @@ Nærmeste ledd (b) tas ikke med som valg, fordi det gir transitiv tillit uten å
 
 ### 6.4 Spørsmål vi ønsker innspill på
 
-1. Er strict og lax riktige evalueringstyper? Gir de utfallet dere ville forventet i alle scenarioene i 6.1?
-2. Er strict riktig standard?
-3. Skal evalueringstypen kunne settes av tjenesteeier selv, eller bør lax kreve en godkjenning eller være forbeholdt visse tillitsgrupper?
-4. Finnes det tilfeller der nærmeste ledd (b) er akseptabelt, for eksempel når A og C eies av samme organisasjon?
-5. Scenario 4: er det greit at begrenset SSO bare styrer hvem som slipper inn, og ikke hvem som kan gjenbruke sesjonen etterpå? Eller bør en begrenset klient også kunne hindre at sesjonen den har vært med på brukes mot klienter utenfor listen?
-6. Scenario 7: skal en fjernet relasjon gjelde umiddelbart, eller først når brukeren logger inn på nytt?
-7. Hvordan bør tjenesteeier få vite hvorfor SSO ble avvist? Skal avvisningen forklares for sluttbruker, eller bare synes i logg og selvbetjening?
-8. Hvilke andre kombinasjoner av klienter og modi finnes i praksis, som ikke dekkes av scenarioene?
+1. Er lax og strict riktige evalueringstyper? Gir de utfallet dere ville forventet i alle scenarioene i 6.1?
+2. Er lax riktig standard, med strict som opsjon?
+3. Finnes det tilfeller der nærmeste ledd (b) er akseptabelt, for eksempel når A og C eies av samme organisasjon?
+4. Scenario 7: skal en fjernet relasjon gjelde umiddelbart, eller først når brukeren logger inn på nytt?
+5. Hvilke andre kombinasjoner av klienter og modi finnes i praksis, som ikke dekkes av scenarioene?
 
 
 ## Vår vurdering:

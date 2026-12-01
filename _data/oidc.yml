@@ -90,6 +90,9 @@ folders:
       - title: Isolert SSO-sesjon
         jurl: /docs/idporten/oidc/oidc_func_nosso.html
 
+      - title: Begrenset SSO (på høring)
+        jurl: /docs/idporten/oidc/oidc_sso_grupper.html
+
       - title: Utlogging bak-kanal
         jurl: /docs/idporten/oidc/oidc_func_backchannel_logout.html
 
