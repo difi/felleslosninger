@@ -29,6 +29,28 @@ redirect_from:
   - Hash fødselsnummer i avsenderfeltet i loggen
   - Oppgradert diverse felles bibliotek
 
+## 4.3.0
+
+02.12.2026
+
+- Endret funksjonalitet
+ - DPH: Ta imot meldinger via notifikasjoner fra nhn-adapter (MSH EDI REST API v3)
+
+- Forbedringer
+ - Send status MOTTATT/LEVERT først etter comit
+ - Slett meldingsfiler først etter commit
+ - Send statusmeldinger fra egen trådpool
+ - Rydd i Spring Security-oppsettet og krev brukernavn og passord
+ - Bruk varchar-parametre mot MS SQL Server
+
+- Feilretting
+ - Fiks DLQ meldinger som ikke blir slettet når receiver er tom
+ - Fiks rekkefølge ab postnummer og poststed
+
+- Andre ting
+  - Oppgradert diverse felles bibliotek
+  - Opprydding av properties
+
 ## 4.2.4
 
 23.11.2026
