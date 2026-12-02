@@ -18,17 +18,16 @@ redirect_from:
 
 ## Integrasjonspunktet
 
-## 4.2.5
+## 4.3.1
 
-26.11.2026
+02.12.2026
+
+- Forbedringer
+  - DPF: debug-logging av forsendelsen som sendes til SvarUt over REST
+  - DPF: avvist forsendelse over SvarUt REST får status FEIL med en gang
+  - DPF: debug-logging av arkivmeldingen som forsendelsen til SvarUt over REST lages
+  - DPF: gyldig mottakeradresse til SvarUt over REST
  
-- Feilretting
-  - Stopp feilsløyfe i kølytteren ved utsending av mange meldinger
-
-- Andre ting
-  - Hash fødselsnummer i avsenderfeltet i loggen
-  - Oppgradert diverse felles bibliotek
-
 ## 4.3.0
 
 02.12.2026
@@ -47,9 +46,16 @@ redirect_from:
  - Fiks DLQ meldinger som ikke blir slettet når receiver er tom
  - Fiks rekkefølge ab postnummer og poststed
 
+## 4.2.5
+
+26.11.2026
+ 
+- Feilretting
+  - Stopp feilsløyfe i kølytteren ved utsending av mange meldinger
+
 - Andre ting
+  - Hash fødselsnummer i avsenderfeltet i loggen
   - Oppgradert diverse felles bibliotek
-  - Opprydding av properties
 
 ## 4.2.4
 
