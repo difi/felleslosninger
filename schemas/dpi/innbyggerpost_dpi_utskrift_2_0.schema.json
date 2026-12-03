@@ -1,0 +1,248 @@
+{
+    "$id": "https://docs.digdir.no/schemas/dpi/utskrift_2_0.schema.json",
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "description": "Schema for Standard business document (SBD) brukt av Digdir",
+    "definitions": {
+        "standardBusinessDocument": {
+            "type": "object",
+            "additionalProperties": false,
+            "title": "standardBusinessDocument",
+            "properties": {
+                "standardBusinessDocumentHeader": {
+                    "$ref": "https://docs.digdir.no/schemas/common/sbdh.schema.json#/definitions/standardBusinessDocumentHeader"
+                },
+                "utskrift": {
+                    "$ref": "#/definitions/utskrift"
+                }
+            },
+            "required": [
+                "standardBusinessDocumentHeader",
+                "utskrift"
+            ]
+        },
+        "utskrift": {
+            "$id": "#/definitions/utskrift",
+            "type": "object",
+            "title": "digitalpost",
+            "properties": {
+                "avsender": {
+                    "$ref": "https://docs.digdir.no/schemas/dpi/commons.schema.json#/definitions/avsender"
+                },
+                "mottaker": {
+                    "$ref": "#/definitions/adresseInformasjon"
+                },
+                "dokumentpakkefingeravtrykk": {
+                    "$ref": "https://docs.digdir.no/schemas/dpi/commons.schema.json#/definitions/dokumentpakkefingeravtrykk"
+                },
+                "maskinportentoken": {
+                    "$ref": "https://docs.digdir.no/schemas/dpi/commons.schema.json#/definitions/maskinportentoken"
+                },
+                "utskriftstype": {
+                    "$ref": "#/definitions/utskriftstype"
+                },
+                "retur": {
+                    "$ref": "#/definitions/retur"
+                },
+                "posttype": {
+                    "$ref": "#/definitions/posttype"
+                }
+            },
+            "required": [
+                "avsender",
+                "mottaker",
+                "dokumentpakkefingeravtrykk",
+                "maskinportentoken",
+                "utskriftstype",
+                "retur"
+            ],
+            "additionalProperties": false
+        },
+        "utskriftstype": {
+            "type": "string",
+            "enum": [
+                "SORT_HVIT",
+                "FARGE"
+            ],
+            "$id": "#/definitions/utskriftstype",
+            "title": "utskriftstype",
+            "description": "Betegnelse for hva slags print og utskriftstype som skal velges for dette brevet.",
+            "$comment": "utskriftstype avgjør hvilken utskriftsjobb brevet blir en del av. Det er to forskjellige utskriftsjobber, en for farge utskrift og en for sort-hvit. utskriftstype avgjør fargen på alle ark inklusive forssidearket. Hver utskriftstype har forskjellig pris. Gyldige verdier: SORT_HVITT, FARGE"
+        },
+        "retur": {
+            "type": "object",
+            "$id": "#/definitions/retur",
+            "title": "retur",
+            "description": "Informasjon som brukes ved retur av post som av en eller annen grunn ikke kan levers til mottaker.",
+            "properties": {
+                "mottaker": {
+                    "$ref": "#/definitions/adresseInformasjon"
+                },
+                "returposthaandtering": {
+                    "$ref": "#/definitions/returposthaandtering"
+                }
+            },
+            "required": [
+                "mottaker",
+                "returposthaandtering"
+            ],
+            "additionalProperties": false
+        },
+        "returposthaandtering": {
+            "type": "string",
+            "$id": "#/definitions/returposthaandtering",
+            "title": "returposthaandtering",
+            "enum": [
+                "DIREKTE_RETUR",
+                "MAKULERING_MED_MELDING"
+            ],
+            "description": "Definerer hvordan fysisk post som ikke blir levert til mottaker skal håndteres.",
+            "$comment": "Valg av håndteringmetode for retur post. Dette blir valgt når post sendes til utskrift og avgjør hvordan returadresse og EA logo m.m. behandles. Gyldige verdier: DIREKTE_RETUR, MAKULERING_MED_MELDING"
+        },
+        "posttype": {
+            "type": "string",
+            "$id": "#/definitions/posttype",
+            "title": "posttype",
+            "enum": [
+                "A",
+                "B"
+            ],
+            "description": ""
+        },
+        "adresseInformasjon": {
+            "type": "object",
+            "$id": "#/definitions/adresseInformasjon",
+            "additionalProperties": false,
+            "properties": {
+                "brevmottaker": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "$comment": "Nytt felt i v2.0. Erstatter navn fra v1.0. Påkrevd for alle adresser."
+                },
+                "adresseeier": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "$comment": "Nytt felt i v2.0. Eier av adressen når mottaker får posten på en annen adresse enn sin egen, for eksempel c/o-adresse, arbeidsplass, studiested eller fullmektig. Skal stå tomt når mottaker er på sin egen adresse. Kun for adresser på strukturert format."
+                },
+                "gateadresseEllerPostboks": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "$comment": "Nytt felt i v2.0. Gateadresse eller postboksadresse. Erstatter adresselinje1 fra v1.0 når adressen finnes på strukturert format. Påkrevd for adresser på strukturert format."
+                },
+                "stedsnavn": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "$comment": "Nytt felt i v2.0. Stedsnavn i stedet for eller i tillegg til gateadresse, for eksempel gårdsnavn. Kun for adresser på strukturert format."
+                },
+                "tilleggsadresse": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "$comment": "Nytt felt i v2.0. Tilleggsinformasjon som att., bolignummer eller etasje. Kun for adresser på strukturert format."
+                },
+                "region": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "$comment": "Nytt felt i v2.0. Region, delstat eller provins for utenlandske adresser. Kun for adresser på strukturert format."
+                },
+                "adresselinje1": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "$comment": "Brukes bare når adressen, eller deler av den, kun finnes som fritekst i kildesystemet. Kan ikke kombineres med de navngitte adressefeltene. Påkrevd når adressen skrives med adresselinjer."
+                },
+                "adresselinje2": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "$comment": "Brukes bare når adressen, eller deler av den, kun finnes som fritekst i kildesystemet. Kan ikke kombineres med de navngitte adressefeltene."
+                },
+                "adresselinje3": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "$comment": "Brukes bare når adressen, eller deler av den, kun finnes som fritekst i kildesystemet. Kan ikke kombineres med de navngitte adressefeltene."
+                },
+                "adresselinje4": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "$comment": "Brukes bare når adressen, eller deler av den, kun finnes som fritekst i kildesystemet. Kan ikke kombineres med de navngitte adressefeltene."
+                },
+                "postkode": {
+                    "type": "string",
+                    "pattern": "^\\d{4}$",
+                    "$comment": "Nytt felt i v2.0. Erstatter postnummer fra v1.0. Påkrevd for norske adresser, både strukturerte og ustrukturerte. Kun for norske adresser."
+                },
+                "poststed": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "$comment": "Påkrevd for norske adresser, både strukturerte og ustrukturerte. Kun for norske adresser."
+                },
+                "postkodeOgPoststed": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "$comment": "Nytt felt i v2.0. For norske adresser settes feltet sammen av postkode og poststed hvis det mangler. For utenlandske adresser på strukturert format angis postkode og poststed her. Kun for adresser på strukturert format."
+                },
+                "landnavn": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "$comment": "Nytt felt i v2.0. Erstatter land fra v1.0."
+                },
+                "landkode": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z]{2}$",
+                    "$comment": "ISO 3166-1 alfa-2. Adressen er norsk når landkode mangler eller er NO. Påkrevd for utenlandske adresser."
+                }
+            },
+            "anyOf": [
+                {
+                    "oneOf": [
+                        {
+                            "$comment": "Strukturert norsk adresse",
+                            "required": [
+                                "brevmottaker",
+                                "gateadresseEllerPostboks",
+                                "postkode",
+                                "poststed"
+                            ]
+                        },
+                        {
+                            "$comment": "Ustrukturert norsk adresse",
+                            "required": [
+                                "brevmottaker",
+                                "adresselinje1",
+                                "postkode",
+                                "poststed"
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "oneOf": [
+                        {
+                            "$comment": "Ustrukturert utenlandsk adresse",
+                            "required": [
+                                "brevmottaker",
+                                "adresselinje1",
+                                "landkode"
+                            ]
+                        },
+                        {
+                            "$comment": "Strukturert utenlandsk adresse",
+                            "required": [
+                                "brevmottaker",
+                                "gateadresseEllerPostboks",
+                                "landkode"
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    },
+    "type": "object",
+    "properties": {
+        "standardBusinessDocument": {
+            "$ref": "#/definitions/standardBusinessDocument"
+        }
+    },
+    "required": [
+        "standardBusinessDocument"
+    ],
+    "additionalProperties": false
+}
