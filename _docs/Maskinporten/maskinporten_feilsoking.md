@@ -163,7 +163,8 @@ Dette betyr at det gjøres en RAR request der det er inkludert ukjente felter i 
 
 Dette betyr at en eller flere av veriene i authorization details i requesten ikke validerer.
 
-**Løsning:** Sjekk at alle feltene i request har gyldige verdier. Det vil vanligvis stå i feilmeldingen hvilken verdi som er ugyldig
+**Løsning:** Sjekk at alle feltene i request har gyldige verdier. Det vil vanligvis stå i feilmeldingen hvilken verdi som er ugyldig  
+Bruk gjerne feilsøkingsdokumentet hos Altinn [Altinn troubleshoot MP-303](https://docs.altinn.studio/en/authorization/guides/system-vendor/system-user/troubleshooting/errors/mp-303-error/)
 
 #### Issue time is after now
 
