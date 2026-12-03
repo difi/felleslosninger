@@ -553,7 +553,7 @@ KS SvarUt og SvarInn krever hver sin bruker:
 
 - [Opprette brukere i KS SvarUt og SvarInn](opprette_brukere#opprette-brukere-for-ks-svarut-og-svarinn)
 
-> NB! Innen 1. januar 2027 må alle kundar ha tatt i bruk [REST v2/v3](https://developers.fiks.ks.no/tjenester/svarut/avvikling-api/index.html) for SvarUt. Guiden over er oppdatert med fremgangsmåte. 
+> NB! Innen 1. januar 2027 må alle kundar ha tatt i bruk [REST v2/v3](https://developers.fiks.ks.no/tjenester/svarut/avvikling-api/index.html) for SvarUt. Guiden over er oppdatert med fremgangsmåte. Husk å fjerne gammel SOAP brukernavn og passord fra config ellers vil ein få feilmelding!
 
 | Egenskap                                         | Beskrivelse                                                                                                             | Standardverdi |
 |--------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------|---------------|
