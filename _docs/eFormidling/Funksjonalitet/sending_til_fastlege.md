@@ -35,11 +35,12 @@ Du kan adressere mottakaren på to måtar:
 
 Det er fleire føresetnader, og dei må alle vere på plass før første melding kan sendast:
 
-- verksemda må vere medlem av Helsenettet og registrert i Adresseregisteret
+- verksemda må vere medlem av Helsenettet og registrert i Adresseregisteret. Frå 2027 krev NHN
+  eige medlemskap for alle sjølvstendige verksemder som yter helsehjelp
 - HER-id-ane som skal brukast må vere registrerte som kommunikasjonspartar med EDI 2.0-adresse
 - Digdir må ha fullmakt i HelseID til å opptre på vegner av verksemda
 - verksemda må delegere scopet `eformidling:dph` i Altinn
-- integrasjonspunktet må vere versjon 4.2.0 eller nyare
+- integrasjonspunktet må vere versjon 4.3.0 eller nyare
 
 Dei fullstendige krava, med kva som gjerast kvar og kva som er sjølvbetening i test, står under
 [Føresetnader](../Utvikling/Meldingstjenester/meldingsutveksling_for_fastlegar#føresetnader).

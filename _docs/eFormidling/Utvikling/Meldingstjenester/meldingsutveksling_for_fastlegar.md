@@ -24,7 +24,7 @@ Det er to måtar å adressere meldingar via NHN:
 Ved sending til fastlege brukar du **fødselsnummeret til pasienten** som mottakaradresse. Integrasjonspunktet vil automatisk slå opp i Fastlegeregisteret (FLR) for å finne kven som er fastlegen til den aktuelle pasienten, og deretter levere meldinga til fastlegen sitt EPJ-system.
 
 - **Prosess**: `urn:no:difi:profile:helse:helse:ver1.0`
-- **Mottakaradresse**: `fastlege-for:<Fødselsnummer (11 siffer)>`. Eksempel: `fastlege-for:17912099997`-  - Authority må setjast til `nhn-actorid`
+- **Mottakaradresse**: `fastlege-for:<Fødselsnummer (11 siffer)>`, med prefikset i små bokstavar. Eksempel: `fastlege-for:17912099997`. Authority må setjast til `nhn-actorid`
 - **Oppslag**: Fastlegeregisteret (FLR), Adresseregisteret (AR) og Folkeregisteret (FREG)
 
 Pasientinformasjon vert fylt ut automatisk ved oppslag i FREG.
@@ -46,7 +46,9 @@ Ved bruk av Helsemeldingar via NHN opptrer ei organisasjon vanlegvis både som a
 
 For at ei organisasjon kan ta i bruk Helsemeldingar via NHN må følgjande føresetnader vere på plass:
 
-- Organisasjonen må vere [medlem av Helsenettet](https://www.nhn.no/medlemskap-i-helsenettet)
+- Organisasjonen må vere [medlem av Helsenettet](https://www.nhn.no/medlemskap-i-helsenettet).
+  Frå 2027 krev NHN at alle sjølvstendige verksemder som yter helsehjelp har eige medlemskap og
+  har signert dei nye medlemsvilkåra
 - Organisasjonen må vere registrert som **virksomhet** i Adresseregisteret (AR), og HER-id-ane som
   skal brukast må vere registrerte som kommunikasjonspartar under den virksomheten
 - Kvar kommunikasjonspart som skal brukast må ha **EDI 2.0-adresse** registrert i AR,
@@ -55,14 +57,18 @@ For at ei organisasjon kan ta i bruk Helsemeldingar via NHN må følgjande føre
 - Digdir må ha fullmakt i HelseID til å opptre på vegne av organisasjonen som eig HER-id-en.
   **I testmiljøet gjer Digdir dette sjølv**, ved å registrere organisasjonen som tenant på
   HelseID-klienten. Ta kontakt med oss når AR-oppføringa er på plass. I produksjon gir
-  organisasjonen sjølv fullmakta, sjå
+  organisasjonen sjølv fullmakta på [helsenettet.no](https://helsenettet.no). Dette vart tidlegare
+  gjort i Altinn. Sjå
   [NHN si rettleiing](https://www.nhn.no/tjenester/helseid/ta-i-bruk/delegering-av-rettigheter-i-helseid-til-databehandler)
 - Organisasjonen som eig HER-id-en må delegere scopet `eformidling:dph` i Altinn til
   organisasjonsnummeret integrasjonspunktet køyrer med. I testmiljøet gjerast dette i TT02
 - Maskinporten-klienten som integrasjonspunktet nyttar må ha scopet `eformidling:dph`
-- Integrasjonspunktet må vere versjon **4.2.0** eller nyare. Tidlegare versjonar har kjende feil
-  som rammar DPH: før v4.1.0 vert det bedt om feil scope frå Maskinporten, v4.0.8 kan ikkje køyre
-  DPI og DPH samtidig, og i v4.1.0 arvar ikkje DPH nøkkellageroppsettet
+- Integrasjonspunktet må vere versjon **4.3.0** eller nyare. Frå desember 2026 bruker
+  NHN-adapteret versjon 3 av NHN sitt meldings-API, og integrasjonspunktet hentar innkomande
+  meldingar via varsel frå NHN. Eldre versjonar av integrasjonspunktet kan ikkje lenger ta imot
+  meldingar. Tidlegare versjonar har òg andre kjende feil som rammar DPH: før v4.1.0 vert det bedt
+  om feil scope frå Maskinporten, v4.0.8 kan ikkje køyre DPI og DPH samtidig, og i v4.1.0 arvar
+  ikkje DPH nøkkellageroppsettet
 
 > **Merk: kven som må delegere avgjerast av Adresseregisteret, ikkje av konfigurasjonen.**
 >
@@ -108,8 +114,8 @@ Krav til kvar HER-id:
   overordna eining
 - den overordna virksomheten må ha delegert `eformidling:dph`, sjå Føresetnader
 - han må ha EDI 2.0-adresse registrert i AR
-- han må vere eksklusiv for dette integrasjonspunktet. Ein HER-id kan bare hentast av éin
-  konsument, sidan meldingar vert markerte som lesne per HER-id. To integrasjonspunkt på same
+- han må vere eksklusiv for dette integrasjonspunktet. NHN varslar om nye meldingar per HER-id,
+  og integrasjonspunktet som hentar ei melding først, får ho. To integrasjonspunkt på same
   HER-id vil ta meldingar frå kvarandre
 
 Erstatt verdiane under med dykkar eigne HER-id-ar. Ikkje bruk eksempelverdiar: dei tilhøyrer andre
@@ -119,6 +125,27 @@ organisasjonar, og gir feil `consumer_org`.
 difi.move.dph.her-ids[0]=<HER-id>
 difi.move.dph.her-ids[1]=<HER-id>
 ```
+
+### Mottak av meldingar
+
+Integrasjonspunktet spør kvart 30. sekund etter varsel frå NHN for kvar HER-id, hentar nye
+meldingar og legg dei i innkøa til fagsystemet. Varselet blir sletta først når meldinga er trygt
+lagra.
+
+Er ei innkomande dialogmelding ugyldig, får ho status `FEIL`, og integrasjonspunktet sender sjølv
+ei avvisande applikasjonskvittering til avsendaren. Ei ugyldig applikasjonskvittering blir ikkje
+svart på.
+
+Feilar mottaket av andre grunnar, til dømes nettverk eller feil hos NHN, prøver
+integrasjonspunktet på nytt i opptil 24 timar:
+
+```properties
+difi.move.dph.notification-retry-period=PT24H
+```
+
+Etter det gir integrasjonspunktet opp, og meldinga er i praksis tapt for mottakaren. Set opp
+alarm på loggfeil som byrjar med `DPH - Handling notification failed, and the retry period` eller
+`DPH - Receiving the message has failed within the retry period`.
 
 ## Testing
 
@@ -159,8 +186,8 @@ fastlegetilknyting.
 
 ### Ein HER-id kan berre hentast av éin konsument
 
-To integrasjonspunkt som pollar same HER-id vil ta meldingar frå kvarandre, sidan meldingar blir
-markerte som lesne per HER-id. Bruk eigne HER-id-ar i testoppsettet dykkar.
+To integrasjonspunkt som hentar for same HER-id vil ta meldingar frå kvarandre. Den som hentar ei
+melding først, får ho. Bruk eigne HER-id-ar i testoppsettet dykkar.
 
 ## Applikasjonskvitteringar
 
@@ -189,8 +216,8 @@ Statusmeldingar vert returnert på fleire nivå for å informere avsendar om mel
 - **MOTTATT**: transportkvittering frå mottakarens meldingstenar
 - **LEVERT**: applikasjonskvittering med status OK frå mottakarens system. Dette er sluttstatus
   ved suksess
-- **FEIL**: avvist på transportnivå, eller applikasjonskvittering med `Rejected` eller
-  `OkErrorInMessagePart`
+- **FEIL**: avvist på transportnivå, NHN har gitt opp transporten etter fleire forsøk, eller
+  applikasjonskvittering med `Rejected` eller `OkErrorInMessagePart`
 - **LEVETID_UTLOPT**: levetida på meldinga er passert utan at ho vart ferdig
 
 Merk at DPH **ikkje** set statusen `LEST`. NHN har heller ingen "lest"-status, berre
