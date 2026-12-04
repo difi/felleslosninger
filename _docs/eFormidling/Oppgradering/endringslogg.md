@@ -18,6 +18,19 @@ redirect_from:
 
 ## Integrasjonspunktet
 
+## 4.3.2
+
+04.12.2026
+
+- Forbedringer
+  - DPF: DPF over REST: sending på vegne av andre går nå fra organisasjonens egen SvarUt-konto
+  - DPF: DPF over REST: krever ikke lenger SOAP-brukernavnet difi.move.fiks.ut.username for egen organisasjon.
+  - DPF: DPV: Altinn reject med 400, 413, 415 eller 422 får status FEIL med en gang (ikke retry i opptil 100 timer)
+
+- Andre ting
+  - Koden lett modernisert til Java 21 syntax
+  - Oppgraderinger av bygg-komponent
+
 ## 4.3.1
 
 02.12.2026
