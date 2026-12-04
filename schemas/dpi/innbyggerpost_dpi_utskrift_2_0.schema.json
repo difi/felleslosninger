@@ -143,6 +143,10 @@
                     "maxLength": 100,
                     "$comment": "Nytt felt i v2.0. Region, delstat eller provins for utenlandske adresser. Kun for adresser på strukturert format."
                 },
+                "addressid": {
+                    "type": "string",
+                    "$comment": "Nytt felt i v2.0. Valgfritt. Primærnøkkelen fra Postens adresseoppslag."
+                },
                 "adresselinje1": {
                     "type": "string",
                     "maxLength": 100,
