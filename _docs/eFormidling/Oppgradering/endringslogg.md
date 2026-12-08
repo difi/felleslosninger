@@ -18,6 +18,36 @@ redirect_from:
 
 ## Integrasjonspunktet
 
+
+## 4.4.0
+
+08.12.2026
+
+- Forbedringer
+  - DPO: avvis avsender uten systembruker ved opplasting
+  - DPI: 404 på status for én melding stopper ikke lenger statuspolling for de andre
+  - DPI: lukk ubrukte tilkoblinger og prøv GET på nytt når tilkoblingen lukkes før svar
+  - DPH: lukk ubrukte tilkoblinger og prøv GET på nytt når tilkoblingen lukkes før svar
+  - DPI: fjern advarsel om draft-07-skjema registrert to ganger ved oppstart
+  - DPF: godta Noark 5-verdi for journalstatus og journalposttype fra SvarInn
+  - DPF: lagre forsendelse-id fra SvarUt ved sending over REST
+
+- Andre ting
+  - Oppgradert diverse felles bibliotek
+
+## 4.3.2
+
+04.12.2026
+
+- Forbedringer
+  - DPF: DPF over REST: sending på vegne av andre går nå fra organisasjonens egen SvarUt-konto
+  - DPF: DPF over REST: krever ikke lenger SOAP-brukernavnet difi.move.fiks.ut.username for egen organisasjon.
+  - DPF: DPV: Altinn reject med 400, 413, 415 eller 422 får status FEIL med en gang (ikke retry i opptil 100 timer)
+
+- Andre ting
+  - Koden lett modernisert til Java 21 syntax
+  - Oppgraderinger av bygg-komponent
+
 ## 4.3.1
 
 02.12.2026
