@@ -38,8 +38,10 @@ For mottakere som har valgt digital postkasse foretrekkes denne. For mottakere s
 selv velge om meldingen kan sendes til Altinn Digital Post eller om den må sendes som fysisk post. Ved sending av fysisk
 post kan avsender velge å bruke utskriftstjenesten i Digital Post til Innbyggere eller håndtere disse meldingene med
 egen utskriftstjeneste. Det kan være greit å legge merke til at reservasjon og mulighet til å varsle innbygger
-ignoreres. Dersom innholdet som skal sendes krever at reservasjon respekteres må
-[vedtak til innbygger](vedtak_til_innbygger) brukes. 
+ignoreres. En melding med dokumenttypen `digital_dpv` leveres derfor til Altinn Digital Post også når mottakeren er
+reservert, se [Reservasjon mot digital post](../Utvikling/Dokumenttyper/digital_dpv#reservasjon-mot-digital-post).
+Dersom innholdet som skal sendes krever at reservasjon respekteres må [vedtak til innbygger](vedtak_til_innbygger)
+brukes.
 
 <div class="mermaid">
 graph LR

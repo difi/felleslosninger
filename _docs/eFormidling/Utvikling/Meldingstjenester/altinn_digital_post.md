@@ -52,6 +52,19 @@ C --> |Status| B
 D --> C
 </div>
 
+## Reservasjon ved post til innbyggere
+
+Når dokumenttypen `digital_dpv` sendes til innbyggere, avhenger håndteringen av reservasjon mot digital post av
+prosessen:
+
+- På [informasjon til innbygger](../../Funksjonalitet/informasjon_til_innbygger)
+  (`urn:no:difi:profile:digitalpost:info:ver1.0`) leveres meldingen til Altinn Digital Post selv om mottakeren er
+  reservert.
+- På [vedtak til innbygger](../../Funksjonalitet/vedtak_til_innbygger)
+  (`urn:no:difi:profile:digitalpost:vedtak:ver1.0`) har en reservert mottaker ikke `digital_dpv` som kapabilitet.
+
+Se [Reservasjon mot digital post](../Dokumenttyper/digital_dpv#reservasjon-mot-digital-post) for detaljer.
+
 ## Meldingsstatuser
 
 Meldingsstatuser for meldinger sendt med Altinn Digital Post:

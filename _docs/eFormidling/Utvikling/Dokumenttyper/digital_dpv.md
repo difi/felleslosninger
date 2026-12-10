@@ -95,6 +95,21 @@ SMS.
 > | Standard verdi                  | `7`                         |
 > | Konfigurasjon av standard verdi | `difi.move.dpv.daysToReply` |
 
+## Reservasjon mot digital post
+
+Hvordan en reservasjon mot digital post håndteres, avhenger av hvilken prosess meldingen sendes på:
+
+| **Prosess**                                                                  | **Prosessidentifikator**                        | **Når mottakeren er reservert**                                                                                                                                       |
+|------------------------------------------------------------------------------|-------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [Informasjon til innbygger](../../Funksjonalitet/informasjon_til_innbygger) | `urn:no:difi:profile:digitalpost:info:ver1.0`   | Meldingen leveres til Altinn Digital Post likevel. Integrasjonspunktet ber Altinn se bort fra reservasjonen.                                                            |
+| [Vedtak til innbygger](../../Funksjonalitet/vedtak_til_innbygger)           | `urn:no:difi:profile:digitalpost:vedtak:ver1.0` | Mottakeren har ikke `digital_dpv` som kapabilitet. Meldingen må sendes som fysisk post, se [Adressere meldinger](../../Funksjonalitet/vedtak_til_innbygger#adressere-meldinger). |
+
+En melding på infoprosessen kan altså havne i Altinn hos en innbygger som har reservert seg. Bruk vedtaksprosessen for
+brev der reservasjonen må respekteres. Infoprosessen bør bare brukes til kvitteringer og annen informasjon som ikke er
+viktig for mottakeren.
+
+Infoprosessen fungerer slik fra versjon 4.0.8 av integrasjonspunktet. Tidligere versjoner kan stoppe slike meldinger,
+se [endringsloggen](../../Oppgradering/endringslogg#408).
 
 ## Et eller flere dokument
 
