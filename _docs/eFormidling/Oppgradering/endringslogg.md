@@ -19,6 +19,22 @@ redirect_from:
 ## Integrasjonspunktet
 
 
+## 4.4.1
+
+11.12.2026
+
+- Forbedringer
+  - Utgående melding i køen der filene mangler får status FEIL med en gang (ble tidligere forsøkt sendt på nytt til difi.move.queue.maximum-retry-hours var brukt opp)
+  - Utgående meldinger: audit-logg når klienten oppretter, sender eller sletter en melding
+  - Forbigående feil ved sending fra køen logges som WARN uten stacktrace
+  - DPE: håndter forbigående feil fra Azure Service Bus ved polling
+  - Metrikker: http.client.requests tagges med URI-mal istedenfor én uri per mottaker
+  - Windows med Java 25: sending av store meldinger feilet (native access er nå skrudd på i JAR-en)
+  - Fjernet advarsler i loggen om tidlig opprettede bønner og serialisering av PageImpl
+
+- Andre ting
+  - Oppgradert diverse felles bibliotek
+
 ## 4.4.0
 
 08.12.2026
