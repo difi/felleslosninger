@@ -46,16 +46,67 @@ Virksomheten må delegere følgende tilgang til leverandøren ved hjelp av Altin
 
 ## På vegne av for KS SvarUt og SvarInn (DPF)
 
-KS SvarUt og SvarInn har ikke innebygd støtte for at en leverandør kan opptre på vegne av en kunde. En slik delegering
-løses i praksis ved at kunden gir sitt brukernavn og passord til KS SvarUt og SvarInn til leverandøren. Dette støttes av
-integrasjonspunktet ved at en kan konfigurere mange brukernavn og passord for KS SvarUt og SvarInn.
-
-Organisasjonsnummer, brukernavn og passord for virksomhetene som integrasjonspunktet skal sende og motta på vegne av må
-oppgis i konfigurasjon. Se `difi.move.fiks.ut.paa-vegne-av.*` og `difi.move.fiks.inn.paa-vegne-av.*` under:
+Oppsettet er forskjellig for sending (KS SvarUt) og mottak (KS SvarInn), og for SvarUt avhenger det av om
+integrasjonspunktet bruker REST eller SOAP mot SvarUt (`difi.move.fiks.ut.type`). Alle egenskapene er beskrevet under:
 
 - [Konfigurere KS SvarUt og SvarInn](../installasjon/installasjon#konfigurere-ks-svarut-og-svarinn-dpf)
 
-> NB: På vegne av for KS Svarut og SvarInn kan først tas i bruk ved versjon 2.9.0 av integrasjonspunktet.
+### Sende på vegne av med SvarUt over REST
+
+> Krever versjon 4.4.0 eller nyere av integrasjonspunktet og `difi.move.fiks.ut.type=rest`.
+
+Med REST sendes forsendelsen fra kundens egen SvarUt-konto. Integrasjonspunktet autentiserer seg mot SvarUt med et
+autorisasjonsbevis fra Maskinporten som er utstedt til leverandøren på vegne av kunden. Kunden trenger derfor ikke å gi
+brukernavn og passord til leverandøren. Dette forutsetter at:
+
+- Kunden har en SvarUt-konto i Fiks Forvaltning, og har gitt leverandøren konto-ID-en. Se
+  [Konto-ID og REST-integrasjon](../installasjon/opprette_brukere#konto-id-og-rest-integrasjon)
+- Kunden har delegert scopet `ks:fiks` til leverandøren ved hjelp av Altinn
+- Kunden har gitt integrasjonen som skal brukes, sendetilgang på SvarUt-kontoen i Fiks Forvaltning. Se
+  [Fiks-integrasjoner](https://developers.fiks.ks.no/felles/integrasjoner/) hos KS
+- Leverandøren har satt opp SvarUt over REST for sin egen virksomhet, med `difi.move.fiks.ut.rest.kontoid`,
+  `difi.move.fiks.ut.rest.integrasjon-id` og `difi.move.fiks.ut.rest.integrasjon-passord`
+
+Hver kunde legges inn i konfigurasjonen med organisasjonsnummer (9 siffer, uten prefiks) og konto-ID:
+
+```
+difi.move.fiks.ut.rest.paa-vegne-av.991825827.kontoid=8d1e2f3a-4b5c-4d6e-9f70-8192a3b4c5d6
+```
+
+Integrasjonspunktet bruker da leverandørens integrasjon (`difi.move.fiks.ut.rest.integrasjon-id` og
+`difi.move.fiks.ut.rest.integrasjon-passord`) også for kunden. Skal kundens egen integrasjon brukes i stedet, oppgis
+både `integrasjon-id` og `integrasjon-passord` for kunden:
+
+```
+difi.move.fiks.ut.rest.paa-vegne-av.991825827.integrasjon-id=kundens-integrasjon-id
+difi.move.fiks.ut.rest.paa-vegne-av.991825827.integrasjon-passord=kundens-integrasjon-passord
+```
+
+Merk:
+
+- Leverandørens eget organisasjonsnummer (`difi.move.org.number`) skal ikke stå under
+  `difi.move.fiks.ut.rest.paa-vegne-av`. Det bruker `difi.move.fiks.ut.rest.kontoid`.
+- En melding med en avsender som verken er leverandøren selv eller står under `difi.move.fiks.ut.rest.paa-vegne-av`,
+  blir avvist.
+- Ved oppstart sjekker integrasjonspunktet tilgangen mot SvarUt for hver kunde. Mangler delegeringen for én av kundene,
+  eller er integrasjonen feil, starter ikke integrasjonspunktet. Feilmeldingen sier hvilken virksomhet det gjelder. Feil
+  konto-ID oppdages først ved sending.
+- `difi.move.fiks.ut.paa-vegne-av.*` (brukernavn og passord) brukes ikke med REST.
+
+### Sende på vegne av med SvarUt over SOAP
+
+> NB! SOAP mot SvarUt avvikles. Innen 1. januar 2027 må alle ha tatt i bruk
+> [REST](https://developers.fiks.ks.no/tjenester/svarut/avvikling-api/index.html) for SvarUt.
+
+Med SOAP (`difi.move.fiks.ut.type=ws`, som er standardverdien) løses delegeringen ved at kunden gir sitt brukernavn og
+passord til KS SvarUt til leverandøren. Organisasjonsnummer, brukernavn og passord for hver kunde oppgis i
+`difi.move.fiks.ut.paa-vegne-av.*`.
+
+### Motta på vegne av med SvarInn
+
+KS SvarInn har ikke innebygd støtte for at en leverandør kan opptre på vegne av en kunde. Delegeringen løses ved at
+kunden gir sitt brukernavn og passord til KS SvarInn til leverandøren. Organisasjonsnummer, brukernavn og passord for
+hver kunde oppgis i `difi.move.fiks.inn.paa-vegne-av.*`. Dette er likt enten SvarUt brukes over REST eller SOAP.
 
 ## På vegne av for eFormidlings meldingstjeneste (DPO)
 
