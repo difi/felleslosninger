@@ -558,15 +558,18 @@ KS SvarUt og SvarInn krever hver sin bruker:
 | Egenskap                                         | Beskrivelse                                                                                                             | Standardverdi |
 |--------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------|---------------|
 | difi.move.feature.enableDPF                      | Slår på/av støtte for KS SvarUt og SvarInn                                                                              | false         |
-| difi.move.fiks.ut.type                     | Slår på/av støtte for KS SvarUt og SvarInn                                                                              | ws         |
+| difi.move.fiks.ut.type                     | API som brukes mot KS SvarUt: `ws` (SOAP, avvikles 1. januar 2027) eller `rest`                                        | ws         |
 | difi.move.fiks.ut.rest.kontoid                      | Konto-ID i FIKS Forvaltning                                                                             | (ingen)         |
 | difi.move.fiks.ut.rest.integrasjon-id                       | REST Brukernavn for KS SvarUt (avsender)                                                                                     | (ingen)       |
 | difi.move.fiks.ut.rest.integrasjon-passord                       | REST Passord for KS SvarUt (avsender)                                                                                        | (ingen)       |
 | difi.move.fiks.ut.konteringsKode                 | Kode som beskriver faktureringskonto for forsendelsen                                                                   | (ingen)       |
 | difi.move.fiks.ut.ekskluderesFraPrint            | Dette dokumentet blir ikke med i utskrift av forsendelsen. Brukes til filer som kun er interessant for digital levering. Ved å oppgi `*` ekskluderes alle filer bortsett fra PDF fra print. | (ingen)       |
 | difi.move.fiks.ut.kunDigitalLevering             | SvarUt leverer kun digitalt, ingen print og postlegging. Hvis dokumentet ikke kan leveres digital blir det ikke levert. | (ingen)       |
-| difi.move.fiks.ut.paa-vegne-av.&lt;orgnr&gt;.username  | Brukernavn for KS SvarUt (avsender) for virksomhet gitt organisasjonsnummer (flere virksomheter kan oppgis)             | (ingen)       |
-| difi.move.fiks.ut.paa-vegne-av.&lt;orgnr&gt;.password  | Passord for KS SvarUt (avsender) for virksomhet gitt organisasjonsnummer (flere virksomheter kan oppgis)                | (ingen)       |
+| difi.move.fiks.ut.rest.paa-vegne-av.&lt;orgnr&gt;.kontoid | Kun REST: Konto-ID i FIKS Forvaltning for virksomheten det sendes på vegne av. Organisasjonsnummer med 9 siffer, uten prefiks (flere virksomheter kan oppgis). Krever versjon 4.4.0 eller nyere | (ingen)       |
+| difi.move.fiks.ut.rest.paa-vegne-av.&lt;orgnr&gt;.integrasjon-id | Kun REST: Integrasjons-ID for virksomheten det sendes på vegne av. Valgfri. Settes den ikke, brukes `difi.move.fiks.ut.rest.integrasjon-id` | (ingen)       |
+| difi.move.fiks.ut.rest.paa-vegne-av.&lt;orgnr&gt;.integrasjon-passord | Kun REST: Passord til integrasjonen over. Må settes når `integrasjon-id` er satt | (ingen)       |
+| difi.move.fiks.ut.paa-vegne-av.&lt;orgnr&gt;.username  | Kun SOAP: Brukernavn for KS SvarUt (avsender) for virksomhet gitt organisasjonsnummer (flere virksomheter kan oppgis). Brukes ikke med REST | (ingen)       |
+| difi.move.fiks.ut.paa-vegne-av.&lt;orgnr&gt;.password  | Kun SOAP: Passord for KS SvarUt (avsender) for virksomhet gitt organisasjonsnummer (flere virksomheter kan oppgis). Brukes ikke med REST | (ingen)       |
 | difi.move.fiks.inn.username                      | Brukernavn for KS SvarInn (mottakersystem)                                                                              | (ingen)       |
 | difi.move.fiks.inn.password                      | Passord for KS SvarInn (mottakersystem)                                                                                 | (ingen)       |
 | difi.move.fiks.inn.mailOnError                   | Slår på/av utsending av e-post ved feil (krever at [e-post](#e-post) er konfigurert)                                    | true          |
@@ -589,7 +592,28 @@ difi.move.fiks.ut.rest.integrasjon-passord=myintegrasjonpassword
 difi.move.fiks.inn.mailOnError=false
 ```
 
-Eksempel på oppsett for å sende og motta på vegne av to virksomheter:
+Eksempel på oppsett for å sende og motta på vegne av to virksomheter med SvarUt over REST (krever versjon 4.4.0 eller
+nyere). Den første virksomheten bruker integrasjonen i `difi.move.fiks.ut.rest.integrasjon-id`, den andre bruker sin egen. Se
+[På vegne av for KS SvarUt og SvarInn](../Utvikling/pa_vegne_av#på-vegne-av-for-ks-svarut-og-svarinn-dpf) for hva som
+må være på plass hos virksomhetene:
+
+```
+difi.move.feature.enableDPF=true
+difi.move.fiks.ut.type=rest
+difi.move.fiks.ut.rest.kontoid=mykontoid
+difi.move.fiks.ut.rest.integrasjon-id=myintegrasjonid
+difi.move.fiks.ut.rest.integrasjon-passord=myintegrasjonpassword
+difi.move.fiks.ut.rest.paa-vegne-av.991825827.kontoid=kontoid-for-991825827
+difi.move.fiks.inn.paa-vegne-av.991825827.username=myusername2
+difi.move.fiks.inn.paa-vegne-av.991825827.password=mypassword2
+difi.move.fiks.ut.rest.paa-vegne-av.986252932.kontoid=kontoid-for-986252932
+difi.move.fiks.ut.rest.paa-vegne-av.986252932.integrasjon-id=integrasjonid-for-986252932
+difi.move.fiks.ut.rest.paa-vegne-av.986252932.integrasjon-passord=integrasjonpassord-for-986252932
+difi.move.fiks.inn.paa-vegne-av.986252932.username=myusername2
+difi.move.fiks.inn.paa-vegne-av.986252932.password=mypassword2
+```
+
+Tilsvarende oppsett med SvarUt over SOAP (`difi.move.fiks.ut.type=ws`, avvikles 1. januar 2027):
 
 ```
 difi.move.feature.enableDPF=true
